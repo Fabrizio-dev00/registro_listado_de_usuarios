@@ -1,55 +1,59 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 
 class RegistroScreen extends StatelessWidget {
   const RegistroScreen({super.key});
 
+  /// Presenta el registro como una hoja modal estilo iOS (sube desde abajo).
+  static Future<void> present(BuildContext context) {
+    return Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const RegistroScreen(),
+      ),
+    );
+  }
+
   static const _campos = [
-    ('Nombre',   Icons.person_outline,        TextInputType.name),
-    ('Apellido', Icons.badge_outlined,         TextInputType.name),
-    ('Teléfono', Icons.phone_outlined,         TextInputType.phone),
-    ('Ciudad',   Icons.location_city_outlined, TextInputType.text),
+    ('Nombre',   CupertinoIcons.person,                  TextInputType.name),
+    ('Apellido', CupertinoIcons.person_crop_rectangle,   TextInputType.name),
+    ('Teléfono', CupertinoIcons.phone,                   TextInputType.phone),
+    ('Ciudad',   CupertinoIcons.location_solid,          TextInputType.text),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registrar Persona',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-        iconTheme: const IconThemeData(color: AppTheme.kPink),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new),
-          onPressed: () => Navigator.pop(context),
-        ),
+    return AppScaffold(
+      title: 'Registrar Persona',
+      leading: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancelar', style: TextStyle(color: AppTheme.kAccent)),
       ),
-      drawer: const AppDrawer(),
-      body: SingleChildScrollView(
+      trailing: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Guardar',
+            style: TextStyle(color: AppTheme.kAccent, fontWeight: FontWeight.w600)),
+      ),
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppTheme.kSurface,
-            borderRadius: BorderRadius.circular(20),
-          ),
+        child: GlassCard(
           child: Column(
             children: [
               ..._campos.map((c) => Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: TextField(
-                  style: const TextStyle(color: Colors.white),
-                  keyboardType: c.$3,
-                  decoration: InputDecoration(
-                    labelText: c.$1,
-                    suffixIcon: Icon(c.$2, size: 20),
-                  ),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: AppTextField(
+                      placeholder: c.$1,
+                      icon: c.$2,
+                      keyboardType: c.$3,
+                    ),
+                  )),
               const SizedBox(height: 8),
-              PinkButton(
+              AppButton(
                 label: 'GUARDAR',
-                onPressed: () => Navigator.pushNamed(context, '/lista'),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),

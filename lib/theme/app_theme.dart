@@ -1,44 +1,60 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class AppTheme {
-  static const kPink    = Color(0xFFFF2D6F);
-  static const kBg      = Color(0xFF1A1A2E);
-  static const kSurface = Color(0xFF252540);
-  static const kSurface2= Color(0xFF2E2E50);
-  static const kMuted   = Color(0xFF9999BB);
+  // Paleta "Azul océano"
+  static const kAccent  = Color(0xFF38BDF8); // celeste
+  static const kAccent2 = Color(0xFF818CF8); // azul/índigo
+  static const kBgTop   = Color(0xFF0A2540); // fondo superior
+  static const kBgBot   = Color(0xFF14375E); // fondo inferior
+  static const kText     = Color(0xFFEAF2FB);
+  static const kMuted    = Color(0xFF94A3B8);
+  static const kHint     = Color(0xFF64748B);
 
-  static final ThemeData theme = ThemeData(
+  /// Degradado de fondo de la app.
+  static const LinearGradient bgGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [kBgTop, kBgBot],
+  );
+
+  /// Degradado de acento (botones, íconos, avatares).
+  static const LinearGradient accentGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [kAccent, kAccent2],
+  );
+
+  /// Relleno de vidrio (glassmorphism).
+  static Color glass([double o = 0.08]) => const Color(0xFFFFFFFF).withValues(alpha: o);
+  static Color glassBorder([double o = 0.18]) => const Color(0xFFFFFFFF).withValues(alpha: o);
+
+  static const CupertinoThemeData theme = CupertinoThemeData(
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: kBg,
-    colorScheme: const ColorScheme.dark(
-      primary: kPink,
-      secondary: kPink,
-      surface: kSurface,
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      enabledBorder: const UnderlineInputBorder(
-        borderSide: BorderSide(color: Color(0xFF444466)),
+    primaryColor: kAccent,
+    scaffoldBackgroundColor: kBgTop,
+    barBackgroundColor: kBgTop,
+    // Sin fontFamily: Cupertino usa SF Pro (la fuente de iOS) por defecto.
+    textTheme: CupertinoTextThemeData(
+      primaryColor: kAccent,
+      textStyle: TextStyle(
+        color: kText,
+        fontSize: 15,
       ),
-      focusedBorder: const UnderlineInputBorder(
-        borderSide: BorderSide(color: kPink),
+      navTitleTextStyle: TextStyle(
+        inherit: false,
+        color: CupertinoColors.white,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        decoration: TextDecoration.none,
       ),
-      labelStyle: const TextStyle(color: kMuted),
-      hintStyle: const TextStyle(color: Color(0xFF666688)),
-      suffixIconColor: kMuted,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: kPink,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 1),
+      navLargeTitleTextStyle: TextStyle(
+        inherit: false,
+        color: CupertinoColors.white,
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
+        decoration: TextDecoration.none,
       ),
     ),
-    textTheme: const TextTheme(
-      bodyMedium: TextStyle(color: Color(0xFFCCCCEE)),
-      bodyLarge: TextStyle(color: Colors.white),
-    ),
-    fontFamily: 'Roboto',
   );
 }

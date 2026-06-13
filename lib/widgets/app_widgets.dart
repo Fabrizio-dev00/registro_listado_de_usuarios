@@ -1,5 +1,114 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import '../theme/app_theme.dart';
+
+/// Scaffold base con barra de navegación fija (o sin barra).
+/// Aplica el degradado de fondo. Se usa en login y en modales (registro).
+class AppScaffold extends StatelessWidget {
+  final String? title;
+  final Widget? leading;
+  final Widget? trailing;
+  final Widget child;
+  final bool showNavBar;
+
+  const AppScaffold({
+    super.key,
+    this.title,
+    this.leading,
+    this.trailing,
+    required this.child,
+    this.showNavBar = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: AppTheme.bgGradient),
+      child: CupertinoPageScaffold(
+        backgroundColor: const Color(0x00000000),
+        navigationBar: showNavBar
+            ? CupertinoNavigationBar(
+                backgroundColor: AppTheme.kBgTop.withValues(alpha: 0.55),
+                border: Border(bottom: BorderSide(color: AppTheme.glassBorder(0.10))),
+                leading: leading,
+                trailing: trailing,
+                middle: title == null ? null : Text(title!),
+              )
+            : null,
+        child: SafeArea(child: child),
+      ),
+    );
+  }
+}
+
+/// Scaffold con título grande estilo iOS (se encoge al hacer scroll).
+/// Recibe directamente la lista de slivers del contenido.
+class AppSliverScaffold extends StatelessWidget {
+  final String title;
+  final Widget? trailing;
+  final List<Widget> slivers;
+
+  const AppSliverScaffold({
+    super.key,
+    required this.title,
+    this.trailing,
+    required this.slivers,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: AppTheme.bgGradient),
+      child: CupertinoPageScaffold(
+        backgroundColor: const Color(0x00000000),
+        child: CustomScrollView(
+          slivers: [
+            CupertinoSliverNavigationBar(
+              largeTitle: Text(title),
+              backgroundColor: AppTheme.kBgTop.withValues(alpha: 0.55),
+              border: Border(bottom: BorderSide(color: AppTheme.glassBorder(0.10))),
+              trailing: trailing,
+            ),
+            ...slivers,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta de vidrio esmerilado (glassmorphism).
+class GlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.radius = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: AppTheme.glass(0.08),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: AppTheme.glassBorder(0.16)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 class LogoWidget extends StatelessWidget {
   const LogoWidget({super.key});
@@ -9,36 +118,150 @@ class LogoWidget extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 72,
-          height: 72,
+          width: 84,
+          height: 84,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppTheme.kPink.withOpacity(0.15),
-            border: Border.all(color: AppTheme.kPink.withOpacity(0.4), width: 2),
+            gradient: AppTheme.accentGradient,
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.kAccent.withValues(alpha: 0.45),
+                blurRadius: 28,
+                spreadRadius: 2,
+              ),
+            ],
           ),
-          child: const Icon(Icons.layers_rounded, color: AppTheme.kPink, size: 36),
+          child: const Icon(CupertinoIcons.square_stack_3d_up_fill,
+              color: CupertinoColors.white, size: 38),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         const Text(
           'your logo',
-          style: TextStyle(color: AppTheme.kPink, fontSize: 13, letterSpacing: 1),
+          style: TextStyle(
+              color: AppTheme.kAccent,
+              fontSize: 13,
+              letterSpacing: 2,
+              fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 }
 
-class PinkButton extends StatelessWidget {
+/// Botón principal con degradado y sombra de acento.
+class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  const PinkButton({super.key, required this.label, required this.onPressed});
+  const AppButton({super.key, required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton(onPressed: onPressed, child: Text(label)),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        borderRadius: BorderRadius.circular(30),
+        onPressed: onPressed,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            gradient: AppTheme.accentGradient,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.kAccent.withValues(alpha: 0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: CupertinoColors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pequeño "chip" con ícono sobre degradado de acento.
+class AccentIcon extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final double padding;
+
+  const AccentIcon({super.key, required this.icon, this.size = 22, this.padding = 11});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(padding),
+      decoration: BoxDecoration(
+        gradient: AppTheme.accentGradient,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.kAccent.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Icon(icon, color: CupertinoColors.white, size: size),
+    );
+  }
+}
+
+/// Campo de texto estilo iOS con relleno translúcido e ícono a la izquierda.
+class AppTextField extends StatelessWidget {
+  final String placeholder;
+  final IconData? icon;
+  final Widget? suffix;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final TextEditingController? controller;
+
+  const AppTextField({
+    super.key,
+    required this.placeholder,
+    this.icon,
+    this.suffix,
+    this.keyboardType,
+    this.obscureText = false,
+    this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoTextField(
+      controller: controller,
+      placeholder: placeholder,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      style: const TextStyle(color: CupertinoColors.white),
+      placeholderStyle: const TextStyle(color: AppTheme.kHint),
+      cursorColor: AppTheme.kAccent,
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppTheme.glass(0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.glassBorder(0.12)),
+      ),
+      prefix: icon == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(left: 14, right: 8),
+              child: Icon(icon, color: AppTheme.kAccent, size: 20),
+            ),
+      suffix: suffix,
     );
   }
 }
@@ -54,137 +277,21 @@ class QuickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: AppTheme.kSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.kPink.withOpacity(0.2)),
-        ),
+      child: GlassCard(
+        radius: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppTheme.kPink.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: AppTheme.kPink, size: 22),
-            ),
+            AccentIcon(icon: icon),
             const SizedBox(width: 16),
             Text(label,
-                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500)),
+                style: const TextStyle(
+                    color: CupertinoColors.white, fontSize: 15, fontWeight: FontWeight.w500)),
             const Spacer(),
-            const Icon(Icons.arrow_forward_ios, color: AppTheme.kMuted, size: 14),
+            const Icon(CupertinoIcons.chevron_right, color: AppTheme.kMuted, size: 16),
           ],
         ),
       ),
-    );
-  }
-}
-
-class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Drawer(
-      backgroundColor: AppTheme.kSurface,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [AppTheme.kPink, Color(0xFFFF6B9D)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                    child: const Icon(Icons.person, color: Colors.white, size: 28),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text('Fabrizio J.',
-                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
-                  const Text('fabrizio@tecsup.edu.pe',
-                      style: TextStyle(color: AppTheme.kMuted, fontSize: 12)),
-                ],
-              ),
-            ),
-            Divider(color: Colors.white.withOpacity(0.1), indent: 20, endIndent: 20),
-            const SizedBox(height: 8),
-            _DrawerItem(
-              icon: Icons.home_outlined,
-              label: 'Home',
-              onTap: () => Navigator.pop(context),
-            ),
-            _DrawerItem(
-              icon: Icons.people_outline,
-              label: 'Registrar Persona',
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushNamed(context, '/registro');
-              },
-            ),
-            _DrawerItem(
-              icon: Icons.list_alt_outlined,
-              label: 'Listar Personas',
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushNamed(context, '/lista');
-              },
-            ),
-            _DrawerItem(
-              icon: Icons.person_outline,
-              label: 'Profile',
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushNamed(context, '/perfil');
-              },
-            ),
-            const Spacer(),
-            Divider(color: Colors.white.withOpacity(0.1), indent: 20, endIndent: 20),
-            _DrawerItem(
-              icon: Icons.logout,
-              label: 'Cerrar sesión',
-              muted: true,
-              onTap: () => Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DrawerItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool muted;
-
-  const _DrawerItem({required this.icon, required this.label, required this.onTap, this.muted = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = muted ? AppTheme.kMuted : AppTheme.kPink;
-    final textColor = muted ? AppTheme.kMuted : Colors.white;
-    return ListTile(
-      leading: Icon(icon, color: color, size: 22),
-      title: Text(label, style: TextStyle(color: textColor, fontSize: 14)),
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      dense: true,
     );
   }
 }

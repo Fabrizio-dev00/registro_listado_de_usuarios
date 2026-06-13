@@ -1,11 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'theme/app_theme.dart';
 import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
-import 'screens/registro_screen.dart';
-import 'screens/lista_screen.dart';
-import 'screens/perfil_screen.dart';
-import 'data/mock_data.dart';
+import 'screens/main_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,17 +12,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return CupertinoApp(
       title: 'MiniApp',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
       initialRoute: '/',
       routes: {
-        '/':         (_) => const LoginScreen(),
-        '/home':     (_) => const HomeScreen(),
-        '/registro': (_) => const RegistroScreen(),
-        '/lista':    (_) => const ListaScreen(),
-        '/perfil':   (_) => PerfilScreen(persona: MockData.personas[0]),
+        '/':     (_) => const LoginScreen(),
+        '/main': (_) => const MainScreen(),
       },
     );
   }
